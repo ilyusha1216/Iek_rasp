@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Расписание ИЭК</title>
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Расписание ИЭК">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADpklEQVR42u3du1IUQRSAYZjazCIgghwtfQATUt7EyJScmNzUyDchNfEBpJScFyA3syxEd/q63We+PwNmpvec/vecuew2xyenZ0fASyxSAHKAHCAHyAFygByYi92YL+vHz4c/f3zz+iJe6seP8Xi0m2DPUhZSkVliXGbJ2t6/BjBjtBiXWbIWw4+5YnRCiuHlWP92mbd4TBejygFygBwgB8gBcoAcIAei0Pap7NXN4+ptn9ocdiiaxHh3ez6THNNO3pT8znZ1S3a0CGZJRUV2tKBI2xNSZgzbaw5ZOWgRuIQszFBC6svBjPB+uAmG2nIoG1soHssgZnz88qr6lqNx2BgzZk1bQT052jWUNW+XecvGCDGmzt0yUe5mN2O6GNO+DtntPPTzh6d4WgwS4/rbYrsZ314xGD9GJ6SoIYd7GzFYP48qB8gBcoAcIAfIAXKAHCAHyAFyAOQAOUAOkAPkADlADpAD5AA5AHKAHCAHyIGu5H9X9uunt9I3C5fX9yoHtBWQA+QAOUAOkAPkADkAcoAcqEHvdUgv3r1fv/HD92/lIyY9VqjywKh/jBEqR1LWMrYvNOMo9wHVYWOMIEdeFkpylzfTJX70jzGCHCXx5+1bMsd5+/aPMYIc5ZGnHqG8O6QeoX+MrlZADpAD5AA5QA6QAyAHyAFygBwgB8gBcoAceyn/JFzqEco/7Zd6hP4xxqkcJZHn7VviR96+/WOM01by4i/JWt4cl1jVP8Y45xypWSjPWupMl/ej/jG2o/dXE/rnov/yVCPPt6sVkAPkADlADpAD5AA5QA6AHCAHyIFGxF8TbAsjRqgc/dfL2sKIEeTov17WFkaMIIc5ntGPmGuCbWFEVysgB8gBcoAcIAfIAZAD5AA5QA6QA+QAOUCOvfRfL2sLI8apHP3Xy9rCiHHaijmey4yj8GuCbWHEdsRfE2wLI7paATlADpAD5AA5QA6AHGgkx+X1vfRNQfZMJchxd3su0QFYP4/aCtrIobME7inJcugs2+kp2yhayqGzRO0pOXL8XZf4MYsZqWcF2gqqyqF4bKFs5FcOfoQ3o6it8CO2GfXPOfgx9eXJM45PTs9K9r+6eXzx9/3/DzQtVhb4fpXjX2MrIbObUaFy/L9+qCIHbCLlzzrqyLFGEZZ0O7Go9Qisphxr/EBrKj4cXYZ9ZTh4/itXDiUkhhZt5WDJvE70k4Ml0zlxADkwHR7ZgxwgB8gBcoAcIAfIAXKAHCAHQA6s5xdOhHpPmPaOqAAAAABJRU5ErkJggg==">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADpklEQVR42u3du1IUQRSAYZjazCIgghwtfQATUt7EyJScmNzUyDchNfEBpJScFyA3syxEd/q63We+PwNmpvec/vecuew2xyenZ0fASyxSAHKAHCAHyAFygByYi92YL+vHz4c/f3zz+iJe6seP8Xi0m2DPUhZSkVliXGbJ2t6/BjBjtBiXWbIWw4+5YnRCiuHlWP92mbd4TBejygFygBwgB8gBcoAcIAei0Pap7NXN4+ptn9ocdiiaxHh3ez6THNNO3pT8znZ1S3a0CGZJRUV2tKBI2xNSZgzbaw5ZOWgRuIQszFBC6svBjPB+uAmG2nIoG1soHssgZnz88qr6lqNx2BgzZk1bQT052jWUNW+XecvGCDGmzt0yUe5mN2O6GNO+DtntPPTzh6d4WgwS4/rbYrsZ314xGD9GJ6SoIYd7GzFYP48qB8gBcoAcIAfIAXKAHCAHyAFyAOQAOUAOkAPkADlADpAD5AA5AHKAHCAHyIGu5H9X9uunt9I3C5fX9yoHtBWQA+QAOUAOkAPkADkAcoAcqEHvdUgv3r1fv/HD92/lIyY9VqjywKh/jBEqR1LWMrYvNOMo9wHVYWOMIEdeFkpylzfTJX70jzGCHCXx5+1bMsd5+/aPMYIc5ZGnHqG8O6QeoX+MrlZADpAD5AA5QA6QAyAHyAFygBwgB8gBcoAceyn/JFzqEco/7Zd6hP4xxqkcJZHn7VviR96+/WOM01by4i/JWt4cl1jVP8Y45xypWSjPWupMl/ej/jG2o/dXE/rnov/yVCPPt6sVkAPkADlADpAD5AA5QA6AHCAHyIFGxF8TbAsjRqgc/dfL2sKIEeTov17WFkaMIIc5ntGPmGuCbWFEVysgB8gBcoAcIAfIAZAD5AA5QA6QA+QAOUCOvfRfL2sLI8apHP3Xy9rCiHHaijmey4yj8GuCbWHEdsRfE2wLI7paATlADpAD5AA5QA6AHGgkx+X1vfRNQfZMJchxd3su0QFYP4/aCtrIobME7inJcugs2+kp2yhayqGzRO0pOXL8XZf4MYsZqWcF2gqqyqF4bKFs5FcOfoQ3o6it8CO2GfXPOfgx9eXJM45PTs9K9r+6eXzx9/3/DzQtVhb4fpXjX2MrIbObUaFy/L9+qCIHbCLlzzrqyLFGEZZ0O7Go9Qisphxr/EBrKj4cXYZ9ZTh4/itXDiUkhhZt5WDJvE70k4Ml0zlxADkwHR7ZgxwgB8gBcoAcIAfIAXKAHCAHQA6s5xdOhHpPmPaOqAAAAABJRU5ErkJggg==">
+<style>
+:root{--bg:#0d1117;--card:#161c26;--line:#232c3b;--txt:#e8edf4;--mut:#8b96a8;--acc:#4f8cff;--warn:#f5c542}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:15px;color:var(--mut);font-weight:600;margin:4px 0 10px;letter-spacing:.4px;text-transform:uppercase}
+.big{font-size:26px;font-weight:800;margin:0}
+.chip{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mut);margin-top:8px}
+.chip b{color:var(--acc)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 14px;font-size:14px;color:var(--mut);min-height:44px}
+.tabs{display:flex;gap:6px;margin:16px 0 12px}
+.tabs button{flex:1;min-height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--mut);font-weight:700;position:relative}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs button.today::after{content:"";position:absolute;left:50%;bottom:6px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px}
+.card.dim{opacity:.45}
+.num{flex:0 0 34px;height:34px;border-radius:10px;background:#1f2836;color:var(--acc);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+.subj{font-weight:700;font-size:16px}
+.meta{color:var(--mut);font-size:14px;margin-top:3px}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.b-edit{background:var(--warn);color:#20180a}
+.b-par{background:#1f2836;color:var(--mut)}
+.orig{color:var(--mut);font-size:12.5px;margin-top:4px;text-decoration:line-through;opacity:.8}
+.empty{text-align:center;color:var(--mut);padding:48px 0;font-size:17px}
+.note{color:var(--mut);font-size:13px;margin:0 0 10px}
+.search{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);padding:0 16px;font:inherit;margin-bottom:12px}
+.glist button{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:8px;min-height:52px;text-align:left}
+.glist .gn{font-weight:700;font-size:17px}
+.glist .gc{color:var(--mut);font-size:14px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(13,17,23,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.foot .wrap{padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stat{color:var(--mut);font-size:12.5px}
+.stat .off{color:var(--warn)}
+.refresh{background:var(--acc);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;min-height:44px}
+.refresh:disabled{opacity:.5}
+details{margin-top:18px;color:var(--mut);font-size:14px}
+summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
+details a{color:var(--acc)}
+.set{display:flex;align-items:center;gap:10px;padding:10px 0;min-height:44px}
+.set input{width:22px;height:22px;accent-color:var(--acc)}
+.err{background:#2a1620;border:1px solid #5a2436;border-radius:14px;padding:14px;color:#f0a8bc;font-size:14px;margin-bottom:12px}
+.spin{text-align:center;color:var(--mut);padding:40px 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="spin">Загрузка…</div></div>
+<div class="foot" id="foot" hidden><div class="wrap">
+  <div class="stat" id="stat"></div>
+  <button class="refresh" id="btnRef">Обновить</button>
+</div></div>
+<script>
+"use strict";
+// ===== Настройки =====
+const API = "http://scheduleapi.iek.irk.ru/API/";
+// Соответствие typeWeek -> неделя. Если на сайте rasp.iek.irk.ru наоборот —
+// включи переключатель «Поменять чётность местами» внизу экрана.
+const PARITY = {1:"нечетная", 0:"четная"};
+const DAYN = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+const FRESH_SCH = 10*60*1000, FRESH_SET = 30*60*1000, FRESH_GR = 24*3600*1000;
+// Запасной список групп (если API недоступен, выбор группы всё равно работает)
+const FALLBACK_GROUPS = [{"id":53,"sp":"ИС","num":1,"course":2},{"id":32,"sp":"ИС","num":1,"course":3},{"id":61,"sp":"КСК","num":2,"course":1},{"id":51,"sp":"КСК","num":2,"course":2},{"id":50,"sp":"КСК","num":2,"course":3},{"id":6,"sp":"КСК","num":2,"course":4},{"id":52,"sp":"ОП","num":4,"course":1},{"id":67,"sp":"РЗ","num":7,"course":1},{"id":59,"sp":"РЗ","num":7,"course":2},{"id":22,"sp":"РЗ","num":7,"course":4},{"id":60,"sp":"РУПО","num":13,"course":1},{"id":64,"sp":"ТИТО","num":5,"course":1},{"id":54,"sp":"ТИТО","num":5,"course":2},{"id":36,"sp":"ТИТО","num":5,"course":3},{"id":62,"sp":"ТЭС-1","num":11,"course":1},{"id":55,"sp":"ТЭС-1","num":11,"course":2},{"id":40,"sp":"ТЭС-1","num":11,"course":3},{"id":63,"sp":"ТЭС-2","num":12,"course":1},{"id":56,"sp":"ТЭС-2","num":12,"course":2},{"id":41,"sp":"ТЭС-2","num":12,"course":3},{"id":65,"sp":"ЭС-1","num":6,"course":1},{"id":57,"sp":"ЭС-1","num":6,"course":2},{"id":37,"sp":"ЭС-1","num":6,"course":3},{"id":66,"sp":"ЭС-2","num":8,"course":1},{"id":58,"sp":"ЭС-2","num":8,"course":2},{"id":39,"sp":"ЭС-2","num":8,"course":3}];
+
+// ===== Утилиты =====
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const fmtT = t => new Date(t).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+const fmtD = iso => { const p = String(iso).slice(0,10).split("-"); return p.length===3 ? p[2]+"."+p[1] : ""; };
+
+// ===== Загрузка данных: напрямую -> через публичный прокси (для https-хостинга) =====
+async function fetchJSON(path, freshMs){
+  const key = "iek.c."+path, c = lsGet(key);
+  if (c && Date.now()-c.t < freshMs) return {data:c.d, t:c.t, offline:false};
+  const url = API+path, enc = encodeURIComponent(url), src = [];
+  if (location.protocol !== "https:") src.push([url,false]);
+  src.push(["https://api.allorigins.win/raw?url="+enc,false]);
+  src.push(["https://api.allorigins.win/get?url="+enc,true]);
+  let err;
+  for (const [u,wrapped] of src){
+    try{
+      const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), 12000);
+      const r = await fetch(u, {signal:ctl.signal}); clearTimeout(tm);
+      if (!r.ok) throw new Error("HTTP "+r.status);
+      let body = await r.text();
+      if (wrapped) body = JSON.parse(body).contents;
+      const data = JSON.parse(body);
+      lsSet(key, {t:Date.now(), d:data});
+      return {data, t:Date.now(), offline:false};
+    }catch(e){ err = e; }
+  }
+  if (c) return {data:c.d, t:c.t, offline:true};
+  throw err || new Error("Нет сети");
+}
+
+// ===== Чистая логика: расписание одного дня =====
+function parityOf(tw, flip){
+  if (tw === null || tw === undefined) return null;
+  let p = PARITY[tw] || null;
+  if (flip && p) p = (p === "нечетная") ? "четная" : "нечетная";
+  return p;
+}
+function buildDayView(schedule, day, curParity, flip){
+  const rows = [];
+  for (const s of schedule){
+    if (s.dayOfWeek !== day) continue;
+    const e = s.edit;
+    const subj = ((e && e.editPair && e.editPair.name) || (s.pair && s.pair.name) || "").trim();
+    const teach = ((e && e.editTeacher && e.editTeacher.name) || (s.teachers && s.teachers.name) || "").trim();
+    const room = String(e ? (e.editNumberRoomId || "") : (s.numberRoom || "")).trim();
+    if (!subj && !teach && !room) continue;
+    const par = parityOf(s.typeWeek, flip);
+    rows.push({
+      n:s.numberPair, subj, teach, room, par, edit:!!e,
+      editDate: e && e.createDate ? fmtD(e.createDate) : "",
+      orig: e ? [ (s.pair&&s.pair.name||"").trim(), (s.teachers&&s.teachers.name||"").trim(), String(s.numberRoom||"").trim() ].filter(Boolean).join(" · ") : "",
+      cur: !curParity || !par || par === curParity
+    });
+  }
+  rows.sort((a,b)=> a.n-b.n || (b.cur-a.cur));
+  return rows;
+}
+
+// ===== Состояние =====
+const state = {
+  groupId: lsGet("iek.group"),
+  flip: !!lsGet("iek.flip"),
+  day: (new Date().getDay() === 0) ? 1 : new Date().getDay(),
+  groups: lsGet("iek.groups") || FALLBACK_GROUPS,
+  schedule: null, settings: null, schT: 0, offline: false, loading: false, error: ""
+};
+const groupLabel = g => g.sp+"-"+g.num;
+const curGroup = () => state.groups.find(g => g.id === state.groupId);
+
+// ===== Экраны =====
+function renderGroups(){
+  $("#foot").hidden = true;
+  const q = (lsGet("iek.q") || "").toLowerCase();
+  const list = state.groups.filter(g => (groupLabel(g)+" "+g.course).toLowerCase().includes(q));
+  $("#app").innerHTML =
+    "<h1>Расписание ИЭК</h1><p class='big'>Выбери группу</p>" +
+    "<p class='note'>Иркутский энергетический колледж</p>" +
+    "<input class='search' id='q' placeholder='Поиск: ИС, КСК, ТЭС…' value='"+esc(q)+"'>" +
+    "<div class='glist'>" + list.map(g =>
+      "<button data-id='"+g.id+"'><span class='gn'>"+esc(groupLabel(g))+"</span><span class='gc'>"+g.course+" курс</span></button>"
+    ).join("") + "</div>" +
+    (list.length ? "" : "<div class='empty'>Ничего не нашлось</div>");
+  $("#q").addEventListener("input", e => { lsSet("iek.q", e.target.value); renderGroups();
+    const i = $("#q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); });
+  document.querySelectorAll(".glist button").forEach(b => b.addEventListener("click", () => {
+    state.groupId = +b.dataset.id; lsSet("iek.group", state.groupId);
+    state.schedule = null; state.error = ""; renderSchedule(); refresh();
+  }));
+}
+
+function cardHTML(r){
+  const badges =
+    (r.edit ? "<span class='badge b-edit'>Замена"+(r.editDate ? " от "+r.editDate : "")+"</span>" : "") +
+    (r.par ? "<span class='badge b-par'>"+(r.par === "нечетная" ? "нечёт." : "чёт.")+"</span>" : "");
+  const meta = [r.teach, r.room ? "каб. "+r.room : ""].filter(Boolean).join(" · ");
+  return "<div class='card"+(r.cur ? "" : " dim")+"'><div class='num'>"+r.n+"</div><div>" +
+    "<div class='subj'>"+esc(r.subj || "—")+badges+"</div>" +
+    (meta ? "<div class='meta'>"+esc(meta)+"</div>" : "") +
+    (r.orig ? "<div class='orig'>"+esc(r.orig)+"</div>" : "") +
+    "</div></div>";
+}
+
+function renderSchedule(){
+  const g = curGroup();
+  if (!g){ renderGroups(); return; }
+  $("#foot").hidden = false;
+  const week = state.settings && state.settings.parityWeek ? state.settings.parityWeek : "—";
+  const today = new Date().getDay();
+  const rows = state.schedule ? buildDayView(state.schedule, state.day, state.settings && state.settings.parityWeek, state.flip) : null;
+  $("#app").innerHTML =
+    "<div class='row'><h1 style='margin:0'>Расписание ИЭК</h1><button class='ghost' id='btnGrp'>Сменить группу</button></div>" +
+    "<p class='big'>"+esc(groupLabel(g))+" <span style='color:var(--mut);font-size:16px;font-weight:600'>"+g.course+" курс</span></p>" +
+    "<span class='chip'>Текущая неделя: <b>"+esc(week)+"</b></span>" +
+    "<div class='tabs'>" + [1,2,3,4,5,6].map(d =>
+      "<button data-d='"+d+"' class='"+(d===state.day?"on":"")+(d===today?" today":"")+"'>"+DAYN[d]+"</button>").join("") + "</div>" +
+    (today === 0 ? "<p class='note'>Сегодня воскресенье — показан понедельник.</p>" : "") +
+    (state.error ? "<div class='err'>"+esc(state.error)+"</div>" : "") +
+    (rows === null ? "<div class='spin'>Загружаю расписание…</div>"
+      : rows.length ? rows.map(cardHTML).join("") : "<div class='empty'>Пар нет 🎉</div>") +
+    "<details><summary>Настройки и ссылки</summary>" +
+      "<label class='set'><input type='checkbox' id='flip'"+(state.flip?" checked":"")+">Поменять чётность местами (если не совпадает с сайтом)</label>" +
+      "<div class='set'><a href='http://rasp.iek.irk.ru/callschedule.jpg' target='_blank' rel='noopener'>Время звонков (картинка)</a></div>" +
+      "<div class='set'><a href='http://rasp.iek.irk.ru/scheduleGroups' target='_blank' rel='noopener'>Официальный сайт расписания</a></div>" +
+      "<p class='note'>Данные: API колледжа. Первая загрузка через прокси может занять 10–20 секунд, дальше — из кэша.</p>" +
+    "</details>";
+  $("#btnGrp").addEventListener("click", renderGroups);
+  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => { state.day = +b.dataset.d; renderSchedule(); }));
+  $("#flip").addEventListener("change", e => { state.flip = e.target.checked; lsSet("iek.flip", state.flip); renderSchedule(); });
+  const st = $("#stat");
+  st.innerHTML = state.loading ? "Обновляю…"
+    : state.schT ? "Обновлено "+fmtT(state.schT)+(state.offline ? " · <span class='off'>офлайн-копия</span>" : "") : "";
+  $("#btnRef").disabled = state.loading;
+}
+
+async function refresh(){
+  if (!state.groupId || state.loading) return;
+  state.loading = true; state.error = ""; renderSchedule();
+  const cache = lsGet("iek.c.GroupScheduleByID?id="+state.groupId);
+  if (!state.schedule && cache){ state.schedule = cache.d; state.schT = cache.t; }
+  const [sch, set] = await Promise.allSettled([
+    fetchJSON("GroupScheduleByID?id="+state.groupId, FRESH_SCH),
+    fetchJSON("GetSettings", FRESH_SET)
+  ]);
+  if (sch.status === "fulfilled"){ state.schedule = sch.value.data; state.schT = sch.value.t; state.offline = sch.value.offline; }
+  else if (!state.schedule){ state.error = "Не удалось загрузить расписание. Проверь интернет и нажми «Обновить»."; }
+  else { state.offline = true; }
+  if (set.status === "fulfilled" && Array.isArray(set.value.data) && set.value.data[0]) state.settings = set.value.data[0];
+  state.loading = false; renderSchedule();
+}
+
+async function loadGroups(){
+  try{
+    const r = await fetchJSON("groups", FRESH_GR);
+    const vis = r.data.filter(g => g.isVisible).map(g => ({id:g.id, sp:g.nameNavigation.nameGroup, num:g.name, course:g.numberCourse}));
+    if (vis.length){ state.groups = vis; lsSet("iek.groups", vis); if (!state.schedule) renderGroups(); else renderSchedule(); }
+  }catch(e){/* остаёмся на запасном списке */}
+}
+
+$("#btnRef").addEventListener("click", refresh);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && state.groupId && Date.now()-state.schT > FRESH_SCH) refresh();
+});
+if (state.groupId && curGroup()){ renderSchedule(); refresh(); } else { state.groupId = null; renderGroups(); }
+loadGroups();
+</script>
+</body>
+</html>
