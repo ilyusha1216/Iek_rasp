@@ -186,7 +186,7 @@ footer{margin-top:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;co
   <div class="panel">
     <div class="grab"></div>
     <div class="phead"><b>Выбери группу</b><button class="x" id="pickX" aria-label="Закрыть">✕</button></div>
-    <input class="search" id="q" placeholder="Поиск: ИС, КСК, ТЭС…" autocomplete="off">
+    <input class="search" id="q" placeholder="Поиск: 1ТЭС1-26, КСК, ТЭС…" autocomplete="off">
     <div class="plist" id="plist"></div>
   </div>
 </div>
@@ -196,6 +196,7 @@ footer{margin-top:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;co
   <div class="panel">
     <div class="grab"></div>
     <div class="phead"><b>Настройки</b><button class="x" id="setX" aria-label="Закрыть">✕</button></div>
+    <div class="srow"><div class="sl">Только моя группа в списке<small>Скрыть остальные группы в выборе группы</small></div><label class="sw"><input type="checkbox" id="swOnly"><i></i></label></div>
     <div class="srow"><div class="sl">Поменять чётность местами<small>Если недели не совпадают с официальным сайтом</small></div><label class="sw"><input type="checkbox" id="swFlip"><i></i></label></div>
     <div class="srow"><div class="sl">Светлая тема<small>По умолчанию — тёмная</small></div><label class="sw"><input type="checkbox" id="swLight"><i></i></label></div>
     <div class="slinks">
@@ -203,7 +204,7 @@ footer{margin-top:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;co
       <a href="http://rasp.iek.irk.ru/callschedule.jpg" target="_blank" rel="noopener">Расписание звонков (картинка) ↗</a>
       <button class="btn" id="btnReset">Сбросить кэш и загрузить заново</button>
     </div>
-    <div class="snote">Данные — API колледжа. Время иркутское (UTC+8). Звонки: обычные дни, вторник с классным часом, суббота — сокращённые пары.</div>
+    <div class="snote">Имена групп как в колледже: номер потока + специальность + курс + год набора (например 1ТЭС1-26). Данные — API колледжа, время иркутское.</div>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -220,6 +221,7 @@ var B_N=[[510,600],[620,710],[750,840],[850,940],[950,1040]];
 var B_T=[[510,600],[620,710],[800,890],[900,990],[1000,1090]];
 var B_S=[[510,600],[610,700],[730,820],[830,920],[930,1020]];
 function bells(d){return d===2?B_T:d===6?B_S:B_N}
+var MY_DEFAULT=62; // 1ТЭС1-26
 var FALLBACK=[{"id":53,"sp":"ИС","num":1,"course":2},{"id":32,"sp":"ИС","num":1,"course":3},{"id":61,"sp":"КСК","num":2,"course":1},{"id":51,"sp":"КСК","num":2,"course":2},{"id":50,"sp":"КСК","num":2,"course":3},{"id":6,"sp":"КСК","num":2,"course":4},{"id":52,"sp":"ОП","num":4,"course":1},{"id":67,"sp":"РЗ","num":7,"course":1},{"id":59,"sp":"РЗ","num":7,"course":2},{"id":22,"sp":"РЗ","num":7,"course":4},{"id":60,"sp":"РУПО","num":13,"course":1},{"id":64,"sp":"ТИТО","num":5,"course":1},{"id":54,"sp":"ТИТО","num":5,"course":2},{"id":36,"sp":"ТИТО","num":5,"course":3},{"id":62,"sp":"ТЭС-1","num":11,"course":1},{"id":55,"sp":"ТЭС-1","num":11,"course":2},{"id":40,"sp":"ТЭС-1","num":11,"course":3},{"id":63,"sp":"ТЭС-2","num":12,"course":1},{"id":56,"sp":"ТЭС-2","num":12,"course":2},{"id":41,"sp":"ТЭС-2","num":12,"course":3},{"id":65,"sp":"ЭС-1","num":6,"course":1},{"id":57,"sp":"ЭС-1","num":6,"course":2},{"id":37,"sp":"ЭС-1","num":6,"course":3},{"id":66,"sp":"ЭС-2","num":8,"course":1},{"id":58,"sp":"ЭС-2","num":8,"course":2},{"id":39,"sp":"ЭС-2","num":8,"course":3}];
 
 function $(s){return document.querySelector(s)}
@@ -232,6 +234,18 @@ function fmtT(t){var d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes
 function fmtD(iso){var p=String(iso).slice(0,10).split("-");return p.length===3?p[2]+"."+p[1]:""}
 function pretty(p){return p==="нечетная"?"нечётная":p==="четная"?"чётная":p}
 function otherP(p){return p==="нечетная"?"четная":p==="четная"?"нечетная":null}
+
+// ===== Имена групп как в колледже: 1ТЭС1-26 =====
+function acadYear(){var d=new Date();return d.getMonth()>=8?d.getFullYear():d.getFullYear()-1}
+function year2(c){var v=(acadYear()-c+1)%100;return pad(v)}
+function splitSp(g){
+  var s=g.sp,i=s.lastIndexOf("-");
+  if(i>0&&/^\d+$/.test(s.slice(i+1)))return{base:s.slice(0,i),gn:+s.slice(i+1)};
+  return{base:s,gn:1};
+}
+function groupLabel(g){var p=splitSp(g);return p.gn+p.base+g.course+"-"+year2(g.course)}
+function cmpG(a,b){var pa=splitSp(a),pb=splitSp(b);return pa.base.localeCompare(pb.base,"ru")||pa.gn-pb.gn||a.course-b.course}
+
 function nowIrk(){
   try{
     var parts=new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Irkutsk",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
@@ -248,12 +262,13 @@ function dateLine(){
 }
 
 var S={
-  groupId:lsGet("iek.group"),flip:!!lsGet("iek.flip"),theme:lsGet("iek.theme")||"dark",
+  groupId:lsGet("iek.group")||MY_DEFAULT,
+  flip:!!lsGet("iek.flip"),theme:lsGet("iek.theme")||"dark",only:lsGet("iek.only")!==false,
   groups:lsGet("iek.groups")||FALLBACK,
   day:(new Date().getDay()===0)?1:new Date().getDay(),
   schedule:null,parity:null,schT:0,offline:false,loading:false,error:"",sig:"",lastTry:0,wasOffline:false
 };
-function groupLabel(g){return g.sp+"-"+g.num}
+S.groups.sort(cmpG);
 function curGroup(){for(var i=0;i<S.groups.length;i++)if(S.groups[i].id===S.groupId)return S.groups[i];return null}
 
 function fetchJSON(path,freshMs){
@@ -460,7 +475,7 @@ function renderMain(){
       html+=out;
     }
   }
-  html+='<footer><span>'+(S.loading?"Обновляю…":S.schT?"Обновлено "+fmtT(S.schT):"")+"</span>"+(S.offline?'<span class="off">⚡ офлайн-копия</span>':"")+'<span style="margin-left:auto">v2 · данные API колледжа</span></footer>';
+  html+='<footer><span>'+(S.loading?"Обновляю…":S.schT?"Обновлено "+fmtT(S.schT):"")+"</span>"+(S.offline?'<span class="off">⚡ офлайн-копия</span>':"")+'<span style="margin-left:auto">v3 · данные API колледжа</span></footer>';
   $("#main").innerHTML=html;
   var tabs=document.querySelectorAll(".tabs button");
   for(var j=0;j<tabs.length;j++)tabs[j].addEventListener("click",function(){S.day=+this.getAttribute("data-day");renderMain()});
@@ -506,24 +521,38 @@ function loadGroups(){
   fetchJSON("groups",FRESH_GR).then(function(r){
     var vis=[];
     r.data.forEach(function(g){if(g.isVisible)vis.push({id:g.id,sp:g.nameNavigation.nameGroup,num:g.name,course:g.numberCourse})});
-    vis.sort(function(a,b){return a.sp.localeCompare(b.sp,"ru")||a.num-b.num||a.course-b.course});
+    vis.sort(cmpG);
     if(vis.length){S.groups=vis;lsSet("iek.groups",vis);
       var g=curGroup();$("#chipLabel").textContent=g?groupLabel(g):"Группа";
       if(!$("#picker").hidden)renderPicker();
     }
   }).catch(function(){});
 }
+var CK='<svg class="ck" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m5 13 4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function rowHTML(g,sel){
+  return'<button class="grow'+(sel?" sel":"")+'" data-gid="'+g.id+'"><span class="gn">'+esc(groupLabel(g))+'</span><span class="gc">'+g.course+" курс</span>"+(sel?CK:"")+"</button>";
+}
+function matchQ(g,q){
+  if(!q)return true;
+  var hay=(groupLabel(g)+" "+g.course+"курс").toLowerCase().replace(/[\s\-]/g,"");
+  return hay.indexOf(q)>-1;
+}
 function renderPicker(){
-  var q=($("#q").value||"").toLowerCase().replace(/[\s-]/g,"");
-  var html="",lastSp="",n=0;
-  S.groups.forEach(function(g){
-    var hay=(groupLabel(g)+" "+g.course+"курс").toLowerCase().replace(/[\s-]/g,"");
-    if(q&&hay.indexOf(q)===-1)return;
-    if(g.sp!==lastSp){html+='<div class="ghead">'+esc(g.sp)+"</div>";lastSp=g.sp}
-    var sel=g.id===S.groupId;
-    html+='<button class="grow'+(sel?" sel":"")+'" data-gid="'+g.id+'"><span class="gn">'+esc(groupLabel(g))+'</span><span class="gc">'+g.course+" курс</span>"+(sel?'<svg class="ck" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m5 13 4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':"")+"</button>";
-    n++;
-  });
+  var q=($("#q").value||"").toLowerCase().replace(/[\s\-]/g,"");
+  var my=curGroup(),html="",n=0;
+  if(my&&matchQ(my,q)){html+='<div class="ghead">Моя группа</div>'+rowHTML(my,true);n++}
+  if(!S.only){
+    var lastBase="";
+    S.groups.forEach(function(g){
+      if(my&&g.id===my.id)return;
+      if(!matchQ(g,q))return;
+      var b=splitSp(g).base;
+      if(b!==lastBase){html+='<div class="ghead">'+esc(b)+"</div>";lastBase=b}
+      html+=rowHTML(g,false);n++;
+    });
+  }else if(my){
+    html+='<div class="ghead" style="text-transform:none;letter-spacing:0;font-weight:600">Остальные группы скрыты — включить список можно в настройках</div>';
+  }
   $("#plist").innerHTML=n?html:'<div class="empty">Ничего не нашлось</div>';
   var btns=document.querySelectorAll(".grow");
   for(var i=0;i<btns.length;i++)btns[i].addEventListener("click",function(){
@@ -538,7 +567,7 @@ function renderPicker(){
 function openOv(id){
   $("#"+id).hidden=false;document.body.style.overflow="hidden";
   if(id==="picker"){renderPicker();setTimeout(function(){$("#q").focus()},350)}
-  if(id==="sheet"){$("#swFlip").checked=S.flip;$("#swLight").checked=S.theme==="light"}
+  if(id==="sheet"){$("#swFlip").checked=S.flip;$("#swLight").checked=S.theme==="light";$("#swOnly").checked=S.only}
 }
 function closeOv(id){
   if(id==="picker"&&!S.groupId)return;
@@ -563,6 +592,7 @@ $("#setX").addEventListener("click",function(){closeOv("sheet")});
 $("#q").addEventListener("input",renderPicker);
 $("#swFlip").addEventListener("change",function(){S.flip=this.checked;lsSet("iek.flip",S.flip);renderMain()});
 $("#swLight").addEventListener("change",function(){S.theme=this.checked?"light":"dark";lsSet("iek.theme",S.theme);applyTheme()});
+$("#swOnly").addEventListener("change",function(){S.only=this.checked;lsSet("iek.only",S.only);if(!$("#picker").hidden)renderPicker()});
 $("#btnReset").addEventListener("click",function(){
   try{var rm=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("iek.c.")===0)rm.push(k)}rm.forEach(function(k){localStorage.removeItem(k)})}catch(e){}
   closeOv("sheet");toast("Кэш сброшен — загружаю заново");refresh(true);
@@ -573,7 +603,8 @@ document.addEventListener("visibilitychange",function(){
 });
 applyTheme();
 renderMain();
-if(!S.groupId)openOv("picker");else refresh(false);
+if(!lsGet("iek.group"))S.groupId=MY_DEFAULT;
+refresh(false);
 loadGroups();
 setInterval(tick,1000);
 </script>
