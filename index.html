@@ -74,7 +74,6 @@ main .wrap{padding-bottom:40px}
 .hrow{display:flex;align-items:center;gap:8px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--volt);box-shadow:0 0 12px var(--volt)}
 .dot.live{background:var(--live);box-shadow:0 0 12px var(--live);animation:pulse 1.6s ease-in-out infinite}
-.dot.mag{background:var(--mag);box-shadow:0 0 12px var(--mag)}
 @keyframes pulse{50%{opacity:.45}}
 .hlabel{font-size:11px;font-weight:800;letter-spacing:1.1px;color:var(--mut);text-transform:uppercase}
 .hday{margin-left:auto;font-size:11px;color:var(--dim);font-weight:700;white-space:nowrap}
@@ -96,6 +95,7 @@ main .wrap{padding-bottom:40px}
 .daterow{display:flex;align-items:center;gap:8px;margin:14px 2px 10px;flex-wrap:wrap;animation:rise .5s .05s cubic-bezier(.2,.7,.2,1) both}
 .daterow .dt{font-size:14px;font-weight:700;color:var(--mut);text-transform:capitalize}
 .wchip{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--surf);border:1px solid var(--line2);color:var(--volt)}
+.offchip{color:var(--volt);border-color:var(--volt)}
 .satchip{font-size:11.5px;color:var(--dim);font-weight:700}
 .hint{display:flex;gap:10px;align-items:flex-start;background:var(--surf);border:1px dashed var(--line2);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:var(--mut);animation:rise .5s .08s both}
 .hint svg{flex:0 0 auto;color:var(--cyan);margin-top:2px}
@@ -204,7 +204,7 @@ footer{margin-top:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;co
       <a href="http://rasp.iek.irk.ru/callschedule.jpg" target="_blank" rel="noopener">Расписание звонков (картинка) ↗</a>
       <button class="btn" id="btnReset">Сбросить кэш и загрузить заново</button>
     </div>
-    <div class="snote">Имена групп как в колледже: номер потока + специальность + курс + год набора (например 1ТЭС1-26). Данные — API колледжа, время иркутское.</div>
+    <div class="snote">Данные обновляет робот GitHub каждые 30 минут прямо в репозитории; при сбое приложение берёт запасные каналы и сохранённую копию. Время иркутское.</div>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -216,12 +216,13 @@ var API="http://scheduleapi.iek.irk.ru/API/";
 var PARITY={1:"нечетная",0:"четная"};
 var DAYS=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
 var DAYFULL=["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
-var FRESH_SCH=600000,FRESH_SET=1800000,FRESH_GR=86400000;
+var FRESH=600000,MIRROR_FRESH=2700000;
 var B_N=[[510,600],[620,710],[750,840],[850,940],[950,1040]];
 var B_T=[[510,600],[620,710],[800,890],[900,990],[1000,1090]];
 var B_S=[[510,600],[610,700],[730,820],[830,920],[930,1020]];
 function bells(d){return d===2?B_T:d===6?B_S:B_N}
-var MY_DEFAULT=62; // 1ТЭС1-26
+var MY_DEFAULT=62;
+var PARITY_ANCHOR=Date.UTC(2026,11,14),PARITY_SEED="нечетная";
 var FALLBACK=[{"id":53,"sp":"ИС","num":1,"course":2},{"id":32,"sp":"ИС","num":1,"course":3},{"id":61,"sp":"КСК","num":2,"course":1},{"id":51,"sp":"КСК","num":2,"course":2},{"id":50,"sp":"КСК","num":2,"course":3},{"id":6,"sp":"КСК","num":2,"course":4},{"id":52,"sp":"ОП","num":4,"course":1},{"id":67,"sp":"РЗ","num":7,"course":1},{"id":59,"sp":"РЗ","num":7,"course":2},{"id":22,"sp":"РЗ","num":7,"course":4},{"id":60,"sp":"РУПО","num":13,"course":1},{"id":64,"sp":"ТИТО","num":5,"course":1},{"id":54,"sp":"ТИТО","num":5,"course":2},{"id":36,"sp":"ТИТО","num":5,"course":3},{"id":62,"sp":"ТЭС-1","num":11,"course":1},{"id":55,"sp":"ТЭС-1","num":11,"course":2},{"id":40,"sp":"ТЭС-1","num":11,"course":3},{"id":63,"sp":"ТЭС-2","num":12,"course":1},{"id":56,"sp":"ТЭС-2","num":12,"course":2},{"id":41,"sp":"ТЭС-2","num":12,"course":3},{"id":65,"sp":"ЭС-1","num":6,"course":1},{"id":57,"sp":"ЭС-1","num":6,"course":2},{"id":37,"sp":"ЭС-1","num":6,"course":3},{"id":66,"sp":"ЭС-2","num":8,"course":1},{"id":58,"sp":"ЭС-2","num":8,"course":2},{"id":39,"sp":"ЭС-2","num":8,"course":3}];
 
 function $(s){return document.querySelector(s)}
@@ -231,11 +232,15 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function pad(n){return(n<10?"0":"")+n}
 function fmtMin(m){return Math.floor(m/60)+":"+pad(m%60)}
 function fmtT(t){var d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())}
+function fmtDT(t){var d=new Date(t),n=new Date();var same=d.getDate()===n.getDate()&&d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();return same?fmtT(t):pad(d.getDate())+"."+pad(d.getMonth()+1)+" "+fmtT(t)}
 function fmtD(iso){var p=String(iso).slice(0,10).split("-");return p.length===3?p[2]+"."+p[1]:""}
 function pretty(p){return p==="нечетная"?"нечётная":p==="четная"?"чётная":p}
 function otherP(p){return p==="нечетная"?"четная":p==="четная"?"нечетная":null}
-
-// ===== Имена групп как в колледже: 1ТЭС1-26 =====
+function parityGuess(){
+  var n=new Date(),d=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());
+  var w=Math.floor((d-PARITY_ANCHOR)/604800000);
+  return(((w%2)+2)%2===1)?otherP(PARITY_SEED):PARITY_SEED;
+}
 function acadYear(){var d=new Date();return d.getMonth()>=8?d.getFullYear():d.getFullYear()-1}
 function year2(c){var v=(acadYear()-c+1)%100;return pad(v)}
 function splitSp(g){
@@ -245,7 +250,6 @@ function splitSp(g){
 }
 function groupLabel(g){var p=splitSp(g);return p.gn+p.base+g.course+"-"+year2(g.course)}
 function cmpG(a,b){var pa=splitSp(a),pb=splitSp(b);return pa.base.localeCompare(pb.base,"ru")||pa.gn-pb.gn||a.course-b.course}
-
 function nowIrk(){
   try{
     var parts=new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Irkutsk",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
@@ -261,45 +265,110 @@ function dateLine(){
   catch(e){return new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"})}
 }
 
+var t0=nowIrk();
 var S={
   groupId:lsGet("iek.group")||MY_DEFAULT,
   flip:!!lsGet("iek.flip"),theme:lsGet("iek.theme")||"dark",only:lsGet("iek.only")!==false,
   groups:lsGet("iek.groups")||FALLBACK,
-  day:(new Date().getDay()===0)?1:new Date().getDay(),
-  schedule:null,parity:null,schT:0,offline:false,loading:false,error:"",sig:"",lastTry:0,wasOffline:false
+  day:(t0.day===0)?1:t0.day,
+  schedule:null,parity:null,schT:0,mode:"cache",loading:false,error:"",sig:"",lastTry:0,retryTm:null,backoff:30000
 };
 S.groups.sort(cmpG);
 function curGroup(){for(var i=0;i<S.groups.length;i++)if(S.groups[i].id===S.groupId)return S.groups[i];return null}
 
-function fetchJSON(path,freshMs){
-  var key="iek.c."+path,c=lsGet(key);
-  if(c&&Date.now()-c.t<freshMs)return Promise.resolve({data:c.d,t:c.t,offline:false});
-  var url=API+path,enc=encodeURIComponent(url),src=[];
-  if(location.protocol!=="https:")src.push([url,false]);
-  src.push(["https://api.allorigins.win/raw?url="+enc,false]);
-  src.push(["https://api.allorigins.win/get?url="+enc,true]);
-  var i=0;
-  function attempt(){
-    if(i>=src.length){
-      if(c)return Promise.resolve({data:c.d,t:c.t,offline:true});
-      return Promise.reject(new Error("Нет сети"));
-    }
-    var s=src[i++];
-    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},12000);
-    return fetch(s[0],{signal:ctl.signal}).then(function(r){
+// ===== Данные: свой data.json -> гонка прокси -> кэш =====
+var _mirrorP=null,_mirrorT=0;
+function getMirror(){
+  if(_mirrorP&&Date.now()-_mirrorT<60000)return _mirrorP;
+  _mirrorT=Date.now();
+  _mirrorP=new Promise(function(res,rej){
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},9000);
+    fetch("data.json",{signal:ctl.signal,cache:"no-cache"}).then(function(r){
       clearTimeout(tm);
-      if(!r.ok)throw new Error("HTTP "+r.status);
-      return r.text();
-    }).then(function(body){
-      if(s[1])body=JSON.parse(body).contents;
-      var data=JSON.parse(body);
-      lsSet(key,{t:Date.now(),d:data});
-      return{data:data,t:Date.now(),offline:false};
-    }).catch(function(){clearTimeout(tm);return attempt()});
-  }
-  return attempt();
+      if(!r.ok)throw new Error(r.status);
+      return r.json();
+    }).then(function(j){
+      if(!j||!j.sch||!j.groups)throw new Error("bad mirror");
+      lsSet("iek.mirror",j);
+      res(j);
+    }).catch(function(e){clearTimeout(tm);_mirrorP=null;rej(e)});
+  });
+  return _mirrorP;
+}
+function buildSrcs(path){
+  var url=API+path,enc=encodeURIComponent(url),s=[];
+  if(location.protocol==="http:")s.push({u:url});
+  s.push({u:"https://api.allorigins.win/raw?url="+enc});
+  s.push({u:"https://api.codetabs.com/v1/proxy?quest="+enc});
+  s.push({u:"https://corsproxy.io/?url="+enc});
+  s.push({u:"https://api.allorigins.win/get?url="+enc,w:1});
+  return s;
+}
+function raceJSON(path){
+  return new Promise(function(resolve,reject){
+    var srcs=buildSrcs(path),pending=srcs.length,fail=0,done=false;
+    if(!pending){reject(new Error("no sources"));return}
+    srcs.forEach(function(s){
+      var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},12000);
+      fetch(s.u,{signal:ctl.signal,cache:"no-store"}).then(function(r){
+        if(!r.ok)throw new Error(r.status);
+        return r.text();
+      }).then(function(body){
+        if(s.w)body=JSON.parse(body).contents;
+        var j=JSON.parse(body);
+        if(!Array.isArray(j))throw new Error("bad json");
+        clearTimeout(tm);
+        if(!done){done=true;resolve(j)}
+      }).catch(function(){
+        clearTimeout(tm);fail++;
+        if(fail===pending&&!done){done=true;reject(new Error("all failed"))}
+      });
+    });
+  });
+}
+function getData(gid,force){
+  var key="iek.v4."+gid,c=lsGet(key);
+  if(!force&&c&&c.schedule&&c.mode==="live"&&Date.now()-c.t<FRESH)
+    return Promise.resolve({schedule:c.schedule,parity:c.parity,t:c.t,mode:"live"});
+  return getMirror().then(function(m){
+    var sch=m.sch[String(gid)];
+    if(!sch)throw new Error("no group in mirror");
+    var parity=(m.settings&&m.settings[0]&&m.settings[0].parityWeek)||parityGuess();
+    var mode=(Date.now()-m.t<MIRROR_FRESH)?"live":"cache";
+    var d={schedule:sch,parity:parity,t:m.t,mode:mode};
+    lsSet(key,d);
+    return d;
+  }).catch(function(){
+    return raceJSON("GroupScheduleByID?id="+gid).then(function(sch){
+      return raceJSON("GetSettings").catch(function(){return null}).then(function(set){
+        var parity=(set&&set[0]&&set[0].parityWeek)||parityGuess();
+        var d={schedule:sch,parity:parity,t:Date.now(),mode:"live"};
+        lsSet(key,d);
+        return d;
+      });
+    });
+  }).catch(function(){
+    if(c&&c.schedule)return{schedule:c.schedule,parity:c.parity||parityGuess(),t:c.t,mode:"cache"};
+    var m=lsGet("iek.mirror");
+    if(m&&m.sch&&m.sch[String(gid)])return{schedule:m.sch[String(gid)],parity:(m.settings&&m.settings[0]&&m.settings[0].parityWeek)||parityGuess(),t:m.t,mode:"cache"};
+    throw new Error("nodata");
+  });
+}
+function applyGroups(raw){
+  var vis=[];
+  raw.forEach(function(g){if(g.isVisible&&g.nameNavigation)vis.push({id:g.id,sp:g.nameNavigation.nameGroup,num:g.name,course:g.numberCourse})});
+  if(!vis.length)return;
+  vis.sort(cmpG);S.groups=vis;lsSet("iek.groups",vis);
+  var g=curGroup();$("#chipLabel").textContent=g?groupLabel(g):"Группа";
+  if(!$("#picker").hidden)renderPicker();
+}
+function loadGroups(){
+  getMirror().then(function(m){applyGroups(m.groups)}).catch(function(){
+    raceJSON("groups").then(applyGroups).catch(function(){});
+  });
 }
 
+// ===== Логика расписания =====
 function parityOf(tw){
   if(tw===null||tw===undefined)return null;
   var p=PARITY[tw]||null;
@@ -384,9 +453,7 @@ function nextHTML(nx){
 function heroHTML(st){
   var t=nowIrk();
   var right='<span class="hday">сегодня · '+DAYS[t.day]+"</span>";
-  if(st.type==="loading"){
-    return'<div class="sk" style="height:150px;margin-top:14px"></div>';
-  }
+  if(st.type==="loading")return'<div class="sk" style="height:150px;margin-top:14px"></div>';
   var dot="",label="",body="",foot="";
   if(st.type==="live"){
     dot='<span class="dot live"></span>';label="Сейчас идёт · "+st.r.n+"-я пара";
@@ -445,9 +512,9 @@ function renderMain(){
   S.sig=sigOf(st);
   var html=heroHTML(st);
   if(S.error&&!S.schedule){
-    html+='<div class="err"><b>Не удалось загрузить</b><p>'+esc(S.error)+'</p><button class="btn" id="btnRetry">Попробовать снова</button></div>';
+    html+='<div class="err"><b>Нет связи с сервером</b><p>'+esc(S.error)+'</p><button class="btn" id="btnRetry">Попробовать снова</button></div>';
   }
-  html+='<div class="daterow"><span class="dt">'+esc(dateLine())+'</span><span class="wchip">'+(S.parity?esc(pretty(S.parity))+" неделя":"неделя —")+"</span>"+(S.day===6?'<span class="satchip">· сокращённые пары</span>':"")+"</div>";
+  html+='<div class="daterow"><span class="dt">'+esc(dateLine())+'</span><span class="wchip">'+(S.parity?esc(pretty(S.parity))+" неделя":"неделя —")+"</span>"+(S.schedule&&S.mode!=="live"?'<span class="wchip offchip">копия</span>':"")+(S.day===6?'<span class="satchip">· сокращённые пары</span>':"")+"</div>";
   if(!lsGet("iek.hint")&&navigator.standalone!==true){
     html+='<div class="hint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0-12 4 4m-4-4-4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Добавь на экран «Домой»: <b>Поделиться → На экран «Домой»</b> — будет как приложение</span><button id="hintX" aria-label="Скрыть">✕</button></div>';
   }
@@ -475,7 +542,8 @@ function renderMain(){
       html+=out;
     }
   }
-  html+='<footer><span>'+(S.loading?"Обновляю…":S.schT?"Обновлено "+fmtT(S.schT):"")+"</span>"+(S.offline?'<span class="off">⚡ офлайн-копия</span>':"")+'<span style="margin-left:auto">v3 · данные API колледжа</span></footer>';
+  var src=S.loading?"Обновляю…":S.schT?(S.mode==="live"?"Обновлено ":"Копия от ")+fmtDT(S.schT):"";
+  html+='<footer><span>'+src+"</span>"+(S.schedule&&S.mode!=="live"?'<span class="off">⚡ пробую обновить</span>':"")+'<span style="margin-left:auto">v4 · данные колледжа</span></footer>';
   $("#main").innerHTML=html;
   var tabs=document.querySelectorAll(".tabs button");
   for(var j=0;j<tabs.length;j++)tabs[j].addEventListener("click",function(){S.day=+this.getAttribute("data-day");renderMain()});
@@ -494,39 +562,31 @@ function tick(){
     else if(st.type==="break"&&st.from!==null&&st.b[0]>st.from)p=(t.min-st.from)/(st.b[0]-st.from);
     if(p!==null)pr.style.width=Math.min(100,Math.max(0,Math.round(p*100)))+"%";
   }
-  if(!S.loading&&S.schT&&Date.now()-S.schT>FRESH_SCH&&Date.now()-S.lastTry>60000)refresh(false);
+  if(!S.loading&&S.schT&&Date.now()-S.schT>FRESH&&Date.now()-S.lastTry>60000)refresh(false);
+}
+function planRetry(){
+  clearTimeout(S.retryTm);
+  if(S.mode!=="live"||!S.schedule){
+    S.retryTm=setTimeout(function(){refresh(false)},S.backoff);
+    S.backoff=Math.min(S.backoff*2,120000);
+  }
 }
 function refresh(force){
   if(S.loading||!S.groupId)return;
   S.loading=true;S.lastTry=Date.now();S.error="";
   $("#btnRef").classList.add("spin");
   if(!S.schedule)renderMain();
-  var fresh=force?0:FRESH_SCH,freshSet=force?0:FRESH_SET;
-  Promise.allSettled([
-    fetchJSON("GroupScheduleByID?id="+S.groupId,fresh),
-    fetchJSON("GetSettings",freshSet)
-  ]).then(function(res){
-    var sch=res[0],set=res[1];
-    if(sch.status==="fulfilled"){S.schedule=sch.value.data;S.schT=sch.value.t;S.offline=sch.value.offline}
-    else if(!S.schedule){S.error="Проверь интернет и попробуй ещё раз. Первая загрузка идёт через прокси и может занять до 20 секунд."}
-    else S.offline=true;
-    if(set.status==="fulfilled"&&Array.isArray(set.value.data)&&set.value.data[0])S.parity=set.value.data[0].parityWeek||null;
-    if(S.offline&&!S.wasOffline)toast("Нет сети — показываю сохранённую копию");
-    S.wasOffline=S.offline;
+  getData(S.groupId,force).then(function(d){
+    S.schedule=d.schedule;S.parity=d.parity;S.schT=d.t;S.mode=d.mode;
+    if(d.mode==="live")S.backoff=30000;
+    else if(force)toast("Сервер недоступен — показываю сохранённую копию");
+  }).catch(function(){
+    if(!S.schedule)S.error="Все каналы связи молчат. Я повторю запрос сам через минуту — или нажми кнопку.";
+    else{S.mode="cache";if(force)toast("Не удалось обновить — показываю копию");}
+  }).then(function(){
     S.loading=false;$("#btnRef").classList.remove("spin");
-    renderMain();
+    renderMain();planRetry();
   });
-}
-function loadGroups(){
-  fetchJSON("groups",FRESH_GR).then(function(r){
-    var vis=[];
-    r.data.forEach(function(g){if(g.isVisible)vis.push({id:g.id,sp:g.nameNavigation.nameGroup,num:g.name,course:g.numberCourse})});
-    vis.sort(cmpG);
-    if(vis.length){S.groups=vis;lsSet("iek.groups",vis);
-      var g=curGroup();$("#chipLabel").textContent=g?groupLabel(g):"Группа";
-      if(!$("#picker").hidden)renderPicker();
-    }
-  }).catch(function(){});
 }
 var CK='<svg class="ck" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m5 13 4 4L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function rowHTML(g,sel){
@@ -558,7 +618,9 @@ function renderPicker(){
   for(var i=0;i<btns.length;i++)btns[i].addEventListener("click",function(){
     var id=+this.getAttribute("data-gid");
     S.groupId=id;lsSet("iek.group",id);
-    S.schedule=null;S.schT=0;S.error="";S.offline=false;S.sig="";
+    S.schedule=null;S.schT=0;S.error="";S.mode="cache";S.sig="";S.backoff=30000;
+    var bc=lsGet("iek.v4."+id);
+    if(bc&&bc.schedule){S.schedule=bc.schedule;S.parity=bc.parity;S.schT=bc.t}
     closeOv("picker");
     var g=curGroup();toast("Группа "+(g?groupLabel(g):"")+" сохранена");
     renderMain();refresh(true);
@@ -594,16 +656,18 @@ $("#swFlip").addEventListener("change",function(){S.flip=this.checked;lsSet("iek
 $("#swLight").addEventListener("change",function(){S.theme=this.checked?"light":"dark";lsSet("iek.theme",S.theme);applyTheme()});
 $("#swOnly").addEventListener("change",function(){S.only=this.checked;lsSet("iek.only",S.only);if(!$("#picker").hidden)renderPicker()});
 $("#btnReset").addEventListener("click",function(){
-  try{var rm=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("iek.c.")===0)rm.push(k)}rm.forEach(function(k){localStorage.removeItem(k)})}catch(e){}
-  closeOv("sheet");toast("Кэш сброшен — загружаю заново");refresh(true);
+  try{var rm=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(k.indexOf("iek.v4.")===0||k.indexOf("iek.c.")===0||k==="iek.mirror"))rm.push(k)}rm.forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+  _mirrorP=null;closeOv("sheet");toast("Кэш сброшен — загружаю заново");refresh(true);loadGroups();
 });
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeOv("sheet");closeOv("picker")}});
 document.addEventListener("visibilitychange",function(){
-  if(!document.hidden&&S.groupId&&Date.now()-S.schT>FRESH_SCH)refresh(false);
+  if(!document.hidden&&S.groupId&&(S.mode!=="live"||Date.now()-S.schT>FRESH))refresh(false);
 });
 applyTheme();
+var boot=lsGet("iek.v4."+S.groupId);
+if(boot&&boot.schedule){S.schedule=boot.schedule;S.parity=boot.parity||parityGuess();S.schT=boot.t;S.mode=(boot.mode==="live"&&Date.now()-boot.t<FRESH)?"live":"cache"}
+if(!S.schedule){var mc=lsGet("iek.mirror");if(mc&&mc.sch&&mc.sch[String(S.groupId)]){S.schedule=mc.sch[String(S.groupId)];S.parity=(mc.settings&&mc.settings[0]&&mc.settings[0].parityWeek)||parityGuess();S.schT=mc.t;S.mode="cache"}}
 renderMain();
-if(!lsGet("iek.group"))S.groupId=MY_DEFAULT;
 refresh(false);
 loadGroups();
 setInterval(tick,1000);
